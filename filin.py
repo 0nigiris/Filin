@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Сторож: первое же физическое касание мыши или клавиатуры — фото с вебкамеры и замок экрана.
+"""Филин: первое же физическое касание мыши или клавиатуры — фото с вебкамеры и замок экрана.
 
 Зачем: он уходит, оставив экран включённым (чтобы ассистент видел экран), а дверь в комнату
 открыта. Запирать заранее нельзя — ассистент потеряет снимки экрана; значит, запирать в тот миг,
@@ -8,10 +8,10 @@
 Слушаются только устройства с физическим USB-адресом (phys начинается с «usb-»): виртуальные
 (ydotool, gsr-ui) нажимают сами программы, и от них замок срабатывал бы впустую. Хватает прав
 пользователя: logind выдаёт ACL на клавиатуру и мышь сидящему за местом. Срабатывает один раз
-и выходит — когда он вернётся и отопрёт экран, сторож уже не мешает.
+и выходит — когда он вернётся и отопрёт экран, Филин уже не мешает.
 
-    storozh [--delay СЕК]          по умолчанию 15 с, чтобы успеть отойти
-    systemd-run --user --unit=storozh storozh     в фоне; снять: systemctl --user stop storozh
+    filin [--delay СЕК]          по умолчанию 15 с, чтобы успеть отойти
+    systemd-run --user --unit=filin filin     в фоне; снять: systemctl --user stop filin
 """
 
 import argparse
@@ -28,7 +28,7 @@ from pathlib import Path
 EVENT = struct.Struct("llHHi")  # struct input_event на 64-битной машине
 TOUCH = {1, 2, 3}  # EV_KEY, EV_REL, EV_ABS; EV_SYN и EV_MSC шлёт и сама клавиатура
 OUT = Path(subprocess.run(["xdg-user-dir", "PICTURES"], capture_output=True, text=True).stdout.strip()
-           or Path.home() / "Pictures") / "Сторож"
+           or Path.home() / "Pictures") / "Филин"
 
 
 def devices() -> dict[int, str]:
@@ -74,7 +74,7 @@ def alarm(who: str) -> None:
         from justday import telegram  # есть только рядом с JustDay; без него фото остаются на диске
         shots = sorted(OUT.glob(f"{stamp}_*.jpg"))
         for i, shot in enumerate(shots[:2]):
-            telegram.photo(shot, f"Сторож: тронули {who}, экран заперт ({stamp})" if i == 0 else "")
+            telegram.photo(shot, f"Филин: тронули {who}, экран заперт ({stamp})" if i == 0 else "")
     except Exception as e:  # сеть, токен, что угодно: замок уже сработал
         with open(OUT / "журнал.txt", "a", encoding="utf-8") as log:
             log.write(f"{stamp}  в телеграм не ушло: {e}\n")
